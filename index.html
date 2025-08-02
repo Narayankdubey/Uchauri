@@ -122,66 +122,65 @@
         }
       }
     </style>
-    <script type="text/javascript">
-      google.charts.load("current", { packages: ["orgchart"] });
-      google.charts.setOnLoadCallback(drawChart);
-
-      const loader = document.querySelector(".loader");
-
-      function showLoader() {
-        loader.style.display = "block";
-      }
-
-      function hideLoader() {
-        loader.style.display = "none";
-      }
-
-      function fetchData() {
-        return fetch(
-          "https://script.google.com/macros/s/AKfycbxm3gZU7KpjdA6ZL1nigq1-cv-5J_nOMAHOFxvp274VaGrHaq9oidi4t2EJM72roI3XEg/exec"
-        )
-          .then((res) => res.json())
-          .then((data) => {
-            return data;
-          })
-          .catch((err) => {
-            console.log("in eror", err);
-          });
-
-        return data;
-      }
-
-      async function drawChart() {
-        const data = new google.visualization.DataTable();
-        data.addColumn("string", "Name");
-        data.addColumn("string", "Manager");
-        showLoader();
-        const sheetData = await fetchData();
-        hideLoader();
-        if (!sheetData) {
-          console.error("No data fetched from the server.", sheetData);
-          return;
-        }
-        data.addRows(sheetData.map((row) => [row.name, row.father]));
-
-        const chart = new google.visualization.OrgChart(
-          document.getElementById("chart_div")
-        );
-        chart.draw(data, { allowHtml: true });
-      }
-
-      function printChart() {
-        window.print();
-      }
-      fetchData();
-    </script>
   </head>
   <body>
     <button id="printBtn" onclick="printChart()">🖨 Print Chart</button>
     <h2 style="text-align: center">सिसहाय दुबे परिवार वंशवृक्ष</h2>
-    <span class="loader"></span>
+    <span class="loader" style="display: none"></span>
     <div id="chart_container">
       <div id="chart_div"></div>
     </div>
   </body>
+  <script type="text/javascript">
+    google.charts.load("current", { packages: ["orgchart"] });
+    google.charts.setOnLoadCallback(drawChart);
+
+    const loader = document.querySelector(".loader");
+
+    function showLoader() {
+      loader.style.display = "block";
+    }
+
+    function hideLoader() {
+      loader.style.display = "none";
+    }
+
+    function fetchData() {
+      return fetch(
+        "https://script.google.com/macros/s/AKfycbxm3gZU7KpjdA6ZL1nigq1-cv-5J_nOMAHOFxvp274VaGrHaq9oidi4t2EJM72roI3XEg/exec"
+      )
+        .then((res) => res.json())
+        .then((data) => {
+          return data;
+        })
+        .catch((err) => {
+          console.log("in eror", err);
+        });
+
+      return data;
+    }
+
+    async function drawChart() {
+      const data = new google.visualization.DataTable();
+      data.addColumn("string", "name");
+      data.addColumn("string", "father");
+      showLoader();
+      const sheetData = await fetchData();
+      hideLoader();
+      if (!sheetData) {
+        console.error("No data fetched from the server.", sheetData);
+        return;
+      }
+      data.addRows(sheetData.map((row) => [row.name, row.father]));
+
+      const chart = new google.visualization.OrgChart(
+        document.getElementById("chart_div")
+      );
+      chart.draw(data, { allowHtml: true });
+    }
+
+    function printChart() {
+      window.print();
+    }
+  </script>
 </html>
