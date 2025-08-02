@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <title>सिसहाय दुबे | परिवार वंशवृक्ष</title>
+    <script
+      type="text/javascript"
+      src="https://www.gstatic.com/charts/loader.js"
+    ></script>
+    <style>
+      body {
+        font-family: sans-serif;
+        margin: 0;
+        padding: 0;
+      }
+
+      #chart_container {
+        overflow: auto;
+        padding: 20px;
+        max-width: 100%;
+      }
+
+      #chart_div {
+        margin-top: 20px;
+      }
+
+      #printBtn {
+        position: fixed;
+        top: 10px;
+        right: 10px;
+        padding: 10px 20px;
+        background-color: #4caf50;
+        color: white;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        z-index: 1000;
+      }
+
+      .loader {
+        display: inline-block;
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        animation: rotate 1s linear infinite;
+      }
+      .loader::before {
+        content: "";
+        box-sizing: border-box;
+        position: absolute;
+        inset: 0px;
+        border-radius: 50%;
+        border: 5px solid #000000;
+        animation: prixClipFix 2s linear infinite;
+      }
+
+      @keyframes rotate {
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+
+      @keyframes prixClipFix {
+        0% {
+          clip-path: polygon(50% 50%, 0 0, 0 0, 0 0, 0 0, 0 0);
+        }
+        25% {
+          clip-path: polygon(50% 50%, 0 0, 100% 0, 100% 0, 100% 0, 100% 0);
+        }
+        50% {
+          clip-path: polygon(
+            50% 50%,
+            0 0,
+            100% 0,
+            100% 100%,
+            100% 100%,
+            100% 100%
+          );
+        }
+        75% {
+          clip-path: polygon(50% 50%, 0 0, 100% 0, 100% 100%, 0 100%, 0 100%);
+        }
+        100% {
+          clip-path: polygon(50% 50%, 0 0, 100% 0, 100% 100%, 0 100%, 0 0);
+        }
+      }
+
+      @media print {
+        #printBtn {
+          display: none;
+        }
+
+        #chart_container {
+          overflow: visible !important;
+          padding: 0;
+        }
+
+        #chart_div {
+          transform: scale(0.5); /* Or adjust to 0.4, 0.6, etc. */
+          transform-origin: top left;
+        }
+
+        /* Remove all box shadows, borders, gradients */
+        .google-visualization-orgchart-node {
+          background: none !important;
+          box-shadow: none !important;
+          border: 1px solid black !important;
+          color: black !important;
+          font-size: 14px;
+          padding: 4px !important;
+        }
+
+        html,
+        body {
+          margin: 0;
+          padding: 0;
+          height: auto;
+          width: auto;
+        }
+      }
+    </style>
+    <script type="text/javascript">
+      google.charts.load("current", { packages: ["orgchart"] });
+      google.charts.setOnLoadCallback(drawChart);
+
+      const loader = document.querySelector(".loader");
+
+      function showLoader() {
+        loader.style.display = "block";
+      }
+
+      function hideLoader() {
+        loader.style.display = "none";
+      }
+
+      function fetchData() {
+        return fetch(
+          "https://script.google.com/macros/s/AKfycbxm3gZU7KpjdA6ZL1nigq1-cv-5J_nOMAHOFxvp274VaGrHaq9oidi4t2EJM72roI3XEg/exec"
+        )
+          .then((res) => res.json())
+          .then((data) => {
+            return data;
+          })
+          .catch((err) => {
+            console.log("in eror", err);
+          });
+
+        return data;
+      }
+
+      async function drawChart() {
+        const data = new google.visualization.DataTable();
+        data.addColumn("string", "Name");
+        data.addColumn("string", "Manager");
+        showLoader();
+        const sheetData = await fetchData();
+        hideLoader();
+        if (!sheetData) {
+          console.error("No data fetched from the server.", sheetData);
+          return;
+        }
+        data.addRows(sheetData.map((row) => [row.name, row.father]));
+
+        const chart = new google.visualization.OrgChart(
+          document.getElementById("chart_div")
+        );
+        chart.draw(data, { allowHtml: true });
+      }
+
+      function printChart() {
+        window.print();
+      }
+      fetchData();
+    </script>
+  </head>
+  <body>
+    <button id="printBtn" onclick="printChart()">🖨 Print Chart</button>
+    <h2 style="text-align: center">सिसहाय दुबे परिवार वंशवृक्ष</h2>
+    <span class="loader"></span>
+    <div id="chart_container">
+      <div id="chart_div"></div>
+    </div>
+  </body>
+</html>
